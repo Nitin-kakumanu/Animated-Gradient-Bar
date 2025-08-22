@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Animated Gradient Bar</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 40px;
+            background-color: #f0f0f0;
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            text-align: center;
+        }
+
+        .gradient-bar {
+            width: 800px;
+            height: 300px;
+            border: 8px solid #333;
+            border-radius: 10px;
+            margin: 40px 0;
+            background-color: #000;
+            padding: 20px;
+            display: flex;
+            gap: 0px;
+            align-items: flex-end;
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+
+        .color-bar {
+            flex: 1;
+            height: 100%;
+            position: relative;
+            transition: height 0.5s ease-in-out;
+            transform-origin: bottom;
+        }
+
+        .purple { background-color: #553c9a; }
+        .pink { background-color: #b83280; }
+        .red { background-color: #c53030; }
+        .orange { background-color: #c05621; }
+        .yellow { background-color: #b7791f; }
+
+        .gradient-bar.animate {
+            animation-name: gradientShift;
+            animation-play-state: running;
+        }
+
+        @keyframes gradientShift {
+            0% {
+                background-position: 0% 50%;
+            }
+            25% {
+                background-position: 100% 50%;
+            }
+            50% {
+                background-position: 200% 50%;
+            }
+            75% {
+                background-position: 300% 50%;
+            }
+            100% {
+                background-position: 400% 50%;
+            }
+        }
+
+        .controls {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 100px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .start-btn {
+            background-color: #48bb78;
+            color: white;
+        }
+
+        .start-btn:hover {
+            background-color: #38a169;
+        }
+
+        .reset-btn {
+            background-color: #4299e1;
+            color: white;
+        }
+
+        .reset-btn:hover {
+            background-color: #3182ce;
+        }
+
+        .stop-btn {
+            background-color: #f56565;
+            color: white;
+        }
+
+        .stop-btn:hover {
+            background-color: #e53e3e;
+        }
+
+        .title {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="title">Animated Gradient Bar</h1>
+        
+        <div class="gradient-bar" id="gradientBar">
+            <div class="color-bar purple"></div>
+            <div class="color-bar pink"></div>
+            <div class="color-bar red"></div>
+            <div class="color-bar orange"></div>
+            <div class="color-bar yellow"></div>
+        </div>
+        
+        <div class="controls">
+            <button class="btn start-btn" id="startBtn">Start</button>
+            <button class="btn reset-btn" id="resetBtn">Reset</button>
+            <button class="btn stop-btn" id="stopBtn">Stop</button>
+        </div>
+    </div>
+
+    <script>
+        const gradientBar = document.getElementById('gradientBar');
+        const startBtn = document.getElementById('startBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const colorBars = document.querySelectorAll('.color-bar');
+
+        let isAnimating = false;
+        let animationIntervals = [];
+        const maxHeight = 210; // Maximum height (250px container - 40px padding)
+
+        function getRandomHeight() {
+            return Math.floor(Math.random() * maxHeight); // Random height between 0 and maxHeight
+        }
+
+        function startAnimation() {
+            if (isAnimating) return;
+            
+            isAnimating = true;
+            
+            colorBars.forEach((bar, index) => {
+                const interval = setInterval(() => {
+                    const randomHeight = getRandomHeight();
+                    const percentage = (randomHeight / maxHeight * 100);
+                    bar.style.height = percentage + '%';
+                }, 800); // Change height every 800ms for smoother animation
+                
+                animationIntervals.push(interval);
+            });
+        }
+
+        function stopAnimation() {
+            if (!isAnimating) return;
+            
+            isAnimating = false;
+            
+            // Clear all intervals
+            animationIntervals.forEach(interval => clearInterval(interval));
+            animationIntervals = [];
+        }
+
+        function resetAnimation() {
+            isAnimating = false;
+            
+            // Clear all intervals
+            animationIntervals.forEach(interval => clearInterval(interval));
+            animationIntervals = [];
+            
+            // Reset all bars to 100% height
+            colorBars.forEach(bar => {
+                bar.style.height = '100%';
+            });
+        }
+
+        startBtn.addEventListener('click', startAnimation);
+        stopBtn.addEventListener('click', stopAnimation);
+        resetBtn.addEventListener('click', resetAnimation);
+    </script>
+</body>
+</html>
